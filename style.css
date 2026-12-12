@@ -334,6 +334,19 @@ section h2::after { content: '✦'; margin-left: 10px; font-size: .55em; vertica
   .picker::-webkit-scrollbar { display: none; }
   .picker button { flex: 0 0 auto; }
   .faq summary { padding: 4px 0; }
+  /* 流程：號碼放左邊，卡片矮一點 */
+  .steps { gap: 10px; }
+  .steps li { display: grid; grid-template-columns: 32px 1fr; column-gap: 14px; align-items: start; padding: 14px 16px; }
+  .steps li::before { grid-row: span 2; margin: 0; }
+  .steps b { font-size: 17px; line-height: 32px; }
+  /* 方案卡、須知：內距小一點 */
+  .plan { padding: 20px; }
+  .plan .price { font-size: 28px; margin: 0 0 8px; }
+  .faq details { padding: 12px 14px; }
+  /* 試玩區還沒開始時不要一大片空白 */
+  .play-stage:not(:has(iframe)) { height: 200px; }
+  .sub { margin-bottom: 22px; }
+  .hero-text .hint { font-size: 13px; }
   /* 底部固定的下單條：捲過首屏、而且畫面上看不到下單按鈕時才出現 */
   .mbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; align-items: center; gap: 12px;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .95); backdrop-filter: blur(8px);

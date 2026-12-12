@@ -1,5 +1,5 @@
 // 展示頁：讀 site.json，放上購物按鈕、對照圖、作品和方案，再加上進場和捲動動畫。
-// 角色用 engine/index.html?v=20261212215517&model=…&ui=0 嵌在 iframe 裡（同一個網站，所以可以直接按引擎藏起來的按鈕：表情、動的方式）。
+// 角色用 engine/index.html?v=20261212215810&model=…&ui=0 嵌在 iframe 裡（同一個網站，所以可以直接按引擎藏起來的按鈕：表情、動的方式）。
 // 動的方式：demo = 引擎的「おまかせ」自動表演（約 14 秒一輪：轉頭、打招呼、換表情、對嘴），mouse = 跟著滑鼠。
 
 // 引擎的表情名稱（日文）→ 網站上顯示的名稱。模型沒有的表情不會出現。
@@ -150,6 +150,15 @@ const t = (k) => (LANG !== 'zh' && I18N[LANG][k]) || ZH_JS[k] || k;
 // config 裡的文字：中文寫在本身，英文日文寫在 en／ja 底下
 const loc = (o, f) => (LANG !== 'zh' && o[LANG] && o[LANG][f] != null ? o[LANG][f] : o[f]);
 
+const TOUCH = {
+  zh: { 'hero.lead': '給我們一張角色圖，或已經分好的圖層。我們做成會<b>眨眼、轉頭、換表情</b>的動態角色。',
+        'works.sub': '點一下角色就會載入、開始自己表演，按下面的表情可以換臉。' },
+  en: { 'hero.lead': 'Send us one character picture, or layers you already split. We turn it into a character that can <b>blink, turn its head and change expressions</b>.',
+        'works.sub': 'Tap a character to load it and watch it perform. Tap an expression below to change its face.' },
+  ja: { 'hero.lead': 'キャラの絵を一枚、または分けたレイヤーを送ってください。<b>まばたき・首振り・表情</b>が動くキャラにします。',
+        'works.sub': 'キャラをタップすると読み込まれて動き出します。下の表情ボタンで顔が変わります。' },
+};
+
 function applyLang() {
   document.documentElement.lang = { zh: 'zh-Hant-TW', en: 'en', ja: 'ja' }[LANG];
   const L = I18N[LANG];
@@ -157,6 +166,11 @@ function applyLang() {
     document.querySelectorAll('[data-i18n]').forEach((e) => { const v = L[e.dataset.i18n]; if (v != null) e.innerHTML = v; });
     document.querySelectorAll('[data-i18n-aria]').forEach((e) => { const v = L[e.dataset.i18nAria]; if (v != null) e.setAttribute('aria-label', v); });
     document.querySelectorAll('[data-i18n-content]').forEach((e) => { const v = L[e.dataset.i18nContent]; if (v != null) e.setAttribute('content', v); });
+  }
+  // 手機（觸控）：沒有滑鼠，把提到滑鼠的說明換成觸控版
+  if (matchMedia('(pointer: coarse)').matches) {
+    const T = TOUCH[LANG];
+    for (const k in T) document.querySelectorAll(`[data-i18n="${k}"]`).forEach((e) => (e.innerHTML = T[k]));
   }
   // 切換按鈕：換語言就重新載入（角色是 iframe，整頁重來最單純）
   const box = document.querySelector('[data-langs]');
@@ -172,7 +186,7 @@ function applyLang() {
 }
 
 const engineUrl = (model, mode, zoom) =>
-  `engine/index.html?v=20261212215517&model=${encodeURIComponent(model)}&ui=0&bg=room&mode=${mode}${zoom ? '&zoom=' + zoom : ''}`;
+  `engine/index.html?v=20261212215810&model=${encodeURIComponent(model)}&ui=0&bg=room&mode=${mode}${zoom ? '&zoom=' + zoom : ''}`;
 
 // ---- 一次只讓兩隻角色在下載（每隻 15–20 MB，同時全抓會全部一起卡住） ----
 const queue = [];
@@ -382,7 +396,7 @@ function setupPlayground(cfg) {
   const openLink = $('[data-play-open]'), fullBtn = $('[data-play-full]');
   if (!picker) return;
   let current = cfg.characters[0].model, frame = null;
-  const url = (m) => `engine/index.html?v=20261212215517&model=${encodeURIComponent(m)}&bg=room&mode=mouse`;
+  const url = (m) => `engine/index.html?v=20261212215810&model=${encodeURIComponent(m)}&bg=room&mode=mouse`;
 
   const load = () => {
     start.remove();
