@@ -1,0 +1,141 @@
+{
+  "shop": {
+    "name": "星貓角色工坊",
+    "shopee": "",
+    "ruten": "https://www.ruten.com.tw/item/22650379097437/",
+    "en": {
+      "name": "Hoshineko Character Studio"
+    },
+    "ja": {
+      "name": "星猫キャラ工房"
+    }
+  },
+  "characters": [
+    {
+      "model": "hoshineko2",
+      "label": "星貓",
+      "note": "本站代言人",
+      "en": {
+        "label": "Hoshineko",
+        "note": "Our mascot"
+      },
+      "ja": {
+        "label": "星猫",
+        "note": "当店の看板娘"
+      },
+      "poster": "img/poster/hoshineko2.jpg?v=20261212195336"
+    },
+    {
+      "model": "dragon",
+      "label": "龍角少女",
+      "note": "一張原圖 → 我們的流水線",
+      "en": {
+        "label": "Dragon-horn Girl",
+        "note": "One picture → our pipeline"
+      },
+      "ja": {
+        "label": "竜角少女",
+        "note": "一枚の絵 → 私たちの制作ライン"
+      },
+      "poster": "img/poster/dragon.jpg?v=20261212195336"
+    },
+    {
+      "model": "cowmaid",
+      "label": "乳牛女僕",
+      "note": "一張原圖 → 我們的流水線",
+      "en": {
+        "label": "Cow Maid",
+        "note": "One picture → our pipeline"
+      },
+      "ja": {
+        "label": "牛柄メイド",
+        "note": "一枚の絵 → 私たちの制作ライン"
+      },
+      "poster": "img/poster/cowmaid.jpg?v=20261212195336"
+    },
+    {
+      "model": "vampire2",
+      "label": "吸血鬼",
+      "note": "一張原圖 → 我們的流水線",
+      "en": {
+        "label": "Vampire",
+        "note": "One picture → our pipeline"
+      },
+      "ja": {
+        "label": "吸血鬼",
+        "note": "一枚の絵 → 私たちの制作ライン"
+      },
+      "poster": "img/poster/vampire2.jpg?v=20261212195336"
+    },
+    {
+      "model": "usagi",
+      "label": "兔耳少女",
+      "note": "一張原圖 → 我們的流水線",
+      "en": {
+        "label": "Bunny-ear Girl",
+        "note": "One picture → our pipeline"
+      },
+      "ja": {
+        "label": "うさ耳少女",
+        "note": "一枚の絵 → 私たちの制作ライン"
+      },
+      "poster": "img/poster/usagi.jpg?v=20261212195336"
+    },
+    {
+      "model": "claude2",
+      "label": "橘髮少女",
+      "note": "一張原圖 → 我們的流水線",
+      "en": {
+        "label": "Orange-haired Girl",
+        "note": "One picture → our pipeline"
+      },
+      "ja": {
+        "label": "オレンジ髪の少女",
+        "note": "一枚の絵 → 私たちの制作ライン"
+      },
+      "poster": "img/poster/claude2.jpg?v=20261212195336"
+    }
+  ],
+  "plans": [
+    {
+      "name": "入門",
+      "price": "NT$100",
+      "tag": "露天上架中",
+      "items": [
+        "一張角色圖做成會動的半身角色",
+        "眨眼、轉頭、嘴巴開合、視線跟隨",
+        "21 種表情全部都給（含愛心眼、星星眼、黑化）",
+        "交付角色檔＋示範影片",
+        "預覽後可小幅調整"
+      ],
+      "note": "下單後回一份小問卷，7 天內交件",
+      "en": {
+        "name": "Starter",
+        "tag": "On Ruten now",
+        "items": [
+          "One character picture turned into a moving half-body character",
+          "Blinking, head turns, mouth movement, eye tracking",
+          "All 21 expressions (incl. heart eyes, sparkle eyes, dark mode)",
+          "Character file + demo video",
+          "Small adjustments after the preview"
+        ],
+        "note": "Answer a short survey after ordering. Delivery within 7 days. Orders currently via Ruten (Taiwan)."
+      },
+      "ja": {
+        "name": "入門プラン",
+        "tag": "露天で販売中",
+        "items": [
+          "キャラの絵一枚を、動く半身キャラに",
+          "まばたき・首振り・口パク・視線追従",
+          "表情 21 種類すべて（ハート目・キラキラ目・闇落ちを含む）",
+          "キャラのファイル＋デモ動画",
+          "プレビュー後の小さな調整"
+        ],
+        "note": "ご注文後に短いアンケートにお答えください。7 日以内に納品。現在は露天（台湾）でのみ受付。"
+      }
+    }
+  ],
+  "hero": "hoshineko2",
+  "hero_zoom": 0.8,
+  "hero_poster": "img/poster/hero_hoshineko2.jpg?v=20261212195336"
+}

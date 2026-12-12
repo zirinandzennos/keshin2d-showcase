@@ -1,0 +1,28 @@
+{
+  "models": [
+    {
+      "name": "hoshineko2",
+      "label": "星貓"
+    },
+    {
+      "name": "dragon",
+      "label": "龍角少女"
+    },
+    {
+      "name": "cowmaid",
+      "label": "乳牛女僕"
+    },
+    {
+      "name": "vampire2",
+      "label": "吸血鬼"
+    },
+    {
+      "name": "usagi",
+      "label": "兔耳少女"
+    },
+    {
+      "name": "claude2",
+      "label": "橘髮少女"
+    }
+  ]
+}

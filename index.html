@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="meta.title">讓你的角色動起來｜2D 動態角色製作</title>
+<meta name="description" data-i18n-content="meta.desc" content="給我們一張角色圖，做成會眨眼、轉頭、換表情的 2D 動態角色。NT$100。">
+<link rel="stylesheet" href="style.css?v=20261212195336">
+</head>
+<body>
+<!-- 文字有中文／英文／日文三份：中文寫在這裡，英文和日文在 app.js 的 I18N（用 data-i18n 的名字對應） -->
+
+<!-- 進場：開頭的幕，約 1.4 秒後拉開；拉開後首屏角色才開始載入 -->
+<div class="curtain" aria-hidden="true">
+  <div class="curtain-in">
+    <div class="blink-eyes"><i></i><i></i></div>
+    <p data-i18n="curtain">角色準備中</p>
+  </div>
+</div>
+
+<header class="top">
+  <div class="wrap top-in">
+    <span class="brand" data-shop-name>星貓角色工坊</span>
+    <nav>
+      <a href="#compare" data-i18n="nav.compare">對照</a>
+      <a href="#works" data-i18n="nav.works">作品</a>
+      <a href="#play" data-i18n="nav.play">試玩</a>
+      <a href="#plans" data-i18n="nav.plans">方案</a>
+      <a href="#how" data-i18n="nav.how">流程</a>
+      <a href="#faq" data-i18n="nav.faq">須知</a>
+      <span class="langs" data-langs></span>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="deco" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    <span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span><span class="spark s4">✧</span><span class="spark s5">✦</span>
+  </div>
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <p class="eyebrow in" style="--d:.1s" data-i18n="hero.eyebrow">2D 動態角色製作</p>
+      <h1 class="in" style="--d:.2s" data-i18n="hero.h1">你的角色，<br>該動起來了。</h1>
+      <p class="rotator in" style="--d:.35s" data-i18n="hero.rot">會 <span class="rot"><b>眨眼</b><b>轉頭</b><b>換表情</b><b>說話</b><b>看著你</b></span></p>
+      <p class="lead in" style="--d:.45s" data-i18n="hero.lead">給我們一張角色圖，或已經分好的圖層。我們做成會<b>眨眼、轉頭、換表情</b>的動態角色，用滑鼠就能讓它看著你。</p>
+      <p class="price-line in" style="--d:.55s"><span class="big">NT$<span data-count="100">100</span></span></p>
+      <div class="cta in" style="--d:.65s" data-shop-buttons></div>
+      <p class="hint in" style="--d:.75s" data-i18n="hero.hint">這個角色正在自己表演。想自己動動看？下面的<a href="#works">作品</a>點一下就會動，或到<a href="#play">試玩區</a>用自己的臉控制它。</p>
+    </div>
+    <div class="hero-stage-wrap in-pop" style="--d:.3s">
+      <div class="stage hero-stage" data-live="" data-mode="demo" data-i18n-aria="hero.aria" aria-label="角色自動表演中"></div>
+      <span class="live-badge"><i></i>LIVE</span>
+      <span class="mascot-tag" data-i18n="hero.mascot"><b>★</b> 本站代言人・星貓</span>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#works" data-i18n-aria="hero.scroll" aria-label="往下看作品"><span></span></a>
+</section>
+
+<section id="compare" class="band">
+  <div class="wrap">
+    <h2 class="reveal" data-i18n="cmp.h">同一張圖，兩種結果</h2>
+    <p class="sub reveal" data-i18n="cmp.sub">左邊是用 AI 一層一層畫出來的分層圖。右邊是把<b>同樣這幾張圖</b>交給我們之後做出來的角色。</p>
+    <div class="vs">
+      <div class="vs-side reveal">
+        <h3 data-i18n="cmp.l">你自己拿到的</h3>
+        <p class="vs-cap" data-i18n="cmp.lcap">幾張透明背景的分層圖，不會動</p>
+        <div class="layers" data-layers></div>
+      </div>
+      <div class="vs-arrow reveal" aria-hidden="true">→</div>
+      <div class="vs-side reveal">
+        <h3 data-i18n="cmp.r">交給我們之後</h3>
+        <p class="vs-cap" data-i18n="cmp.rcap">會轉頭、眨眼、頭髮會擺動</p>
+        <div class="stage" data-live="" data-exprs data-mode="demo"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="works">
+  <div class="wrap">
+    <h2 class="reveal" data-i18n="works.h">作品</h2>
+    <p class="sub reveal" data-i18n="works.sub">點一下角色就會載入、開始自己表演。按「跟著滑鼠」可以讓它看著你，按表情可以換臉。</p>
+    <div class="works" data-works></div>
+  </div>
+</section>
+
+<section id="play" class="play-band">
+  <div class="wrap">
+    <h2 class="reveal" data-i18n="play.h">試玩區</h2>
+    <p class="sub reveal" data-i18n="play.sub">選一隻角色，自己玩玩看。可以用滑鼠、用<b>你的臉</b>（鏡頭），或用<b>你的聲音</b>（麥克風）讓它動。</p>
+    <div class="picker reveal" data-picker></div>
+    <div class="play reveal">
+      <div class="play-stage" data-play-stage>
+        <button type="button" class="play-start" data-play-start data-i18n="play.start"><span>▶ 開始試玩</span><small>會下載約 20 MB</small></button>
+      </div>
+      <div class="play-side">
+        <div class="play-tools">
+          <button type="button" data-play-full data-i18n="play.full">⛶ 全螢幕</button>
+          <a data-play-open target="_blank" rel="noopener" data-i18n="play.open">↗ 新分頁打開</a>
+        </div>
+        <ul class="play-tips">
+          <li data-i18n="play.t1"><b>📷 用你的臉</b>在左邊面板「動的方式」選「鏡頭」，瀏覽器問你時按「允許」。轉頭、眨眼、張嘴，角色會跟著你。</li>
+          <li data-i18n="play.t2"><b>🎤 用你的聲音</b>勾「用麥克風對嘴」，說話時角色的嘴巴會跟著動。</li>
+          <li data-i18n="play.t3"><b>😊 換表情</b>按面板上的表情按鈕。</li>
+          <li data-i18n="play.t4"><b>🖱 移動和縮放</b>拖曳畫面可以移動角色，滾輪可以放大縮小。</li>
+          <li data-i18n="play.t5"><b>⌨ 隱藏面板</b>按鍵盤 H，只留下角色。</li>
+        </ul>
+        <p class="play-privacy" data-i18n="play.privacy">鏡頭和麥克風的畫面、聲音只在你的電腦裡處理，不會上傳。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="plans" class="band">
+  <div class="wrap">
+    <h2 class="reveal" data-i18n="plans.h">方案</h2>
+    <p class="sub reveal" data-i18n="plans.sub">每張圖都會先看過，確定做得好才開始做。</p>
+    <div class="plans" data-plans></div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2 class="reveal" data-i18n="how.h">流程</h2>
+    <ol class="steps">
+      <li class="reveal" data-i18n="how.1"><b>下單</b><span>在露天下單付款（蝦皮即將上架）。</span></li>
+      <li class="reveal" data-i18n="how.2"><b>問卷＋傳圖</b><span>回一份點選式小問卷（用途、畫風、交件方式），再傳一張角色圖給我們。</span></li>
+      <li class="reveal" data-i18n="how.3"><b>確認</b><span>我們先傳注意事項，你回覆「同意」就開始製作。不適合的圖會直接告訴你原因並取消訂單。</span></li>
+      <li class="reveal" data-i18n="how.4"><b>交件</b><span>7 天內交件：會動的角色檔和示範影片。</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="faq" class="band">
+  <div class="wrap faq">
+    <h2 class="reveal" data-i18n="faq.h">下單前須知</h2>
+    <details class="reveal" open>
+      <summary data-i18n="faq.q1">什麼樣的圖可以做？</summary>
+      <p data-i18n="faq.a1">正面、清楚、頭沒有大幅歪斜的半身角色圖最適合。可以是你自己畫的、自己用 AI 生成的，或是你用 AI 工具做好的分層圖。</p>
+    </details>
+    <details class="reveal">
+      <summary data-i18n="faq.q2">哪些圖我們不接？</summary>
+      <p data-i18n="faq.a2">網路上找來的圖、知名作品的角色，或是說不清楚來源的圖。請確認你有權利把這張圖做成動態角色。</p>
+    </details>
+    <details class="reveal">
+      <summary data-i18n="faq.q3">製作過程有用 AI 嗎？</summary>
+      <p data-i18n="faq.a3">有。部分零件（例如被頭髮擋住的地方、表情用的眼睛和嘴巴）由 AI 補畫，再由我們的程式組裝成可以動的角色，交件前會人工檢查。</p>
+    </details>
+    <details class="reveal">
+      <summary data-i18n="faq.q4">可以放進直播軟體嗎？</summary>
+      <p data-i18n="faq.a4">目前交付的是網頁版，用瀏覽器打開就能動，也能放進 OBS 的瀏覽器來源。其他直播軟體的格式還在驗證，確認可用後才會開放。</p>
+    </details>
+    <details class="reveal">
+      <summary data-i18n="faq.q5">NT$100 包含哪些？</summary>
+      <p data-i18n="faq.a5">半身角色、21 種表情全部都給、角色檔和示範影片。預覽後可以小幅調整；大幅修改或重做不在這個方案內。</p>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="foot-call reveal" data-i18n="foot.call">準備好讓你的角色動起來了嗎？</p>
+    <div class="cta reveal" data-shop-buttons></div>
+    <p class="fine" data-i18n="foot.fine">角色播放引擎使用 Keshin2D（MIT 授權，© 2026 ろてじん），<a href="engine/LICENSE">授權條款</a>、<a href="engine/THIRD_PARTY_NOTICES.md">第三方聲明</a>。本站與 Live2D 公司、Google 無關。</p>
+  </div>
+</footer>
+
+<script src="app.js?v=20261212195336"></script>
+</body>
+</html>
