@@ -1,5 +1,5 @@
 // 展示頁：讀 site.json，放上購物按鈕、對照圖、作品和方案，再加上進場和捲動動畫。
-// 角色用 engine/index.html?v=20261213014537&model=…&ui=0 嵌在 iframe 裡（同一個網站，所以可以直接按引擎藏起來的按鈕：表情、動的方式）。
+// 角色用 engine/index.html?v=20261213014711&model=…&ui=0 嵌在 iframe 裡（同一個網站，所以可以直接按引擎藏起來的按鈕：表情、動的方式）。
 // 動的方式：demo = 引擎的「おまかせ」自動表演（約 14 秒一輪：轉頭、打招呼、換表情、對嘴），mouse = 跟著滑鼠。
 
 // 引擎的表情名稱（日文）→ 網站上顯示的名稱。模型沒有的表情不會出現。
@@ -56,7 +56,7 @@ const I18N = {
     'works.sub': 'Click a character to load it and watch it perform. Press "Follow mouse" to make it look at you, or press an expression to change its face.',
     'play.h': 'Playground',
     'play.sub': 'Pick a character and play with it. Move it with your mouse, <b>your face</b> (camera) or <b>your voice</b> (microphone).',
-    'play.start': '<span>▶ Start</span><small>Downloads about 20 MB</small>',
+    'play.start': '<span>▶ Start</span><small>Downloads about 2–4 MB</small>',
     'play.full': '⛶ Full screen', 'play.open': '↗ Open in new tab',
     'play.t1': '<b>📷 Use your face</b>In the panel on the left, set "How it moves" to "Camera" and press "Allow" when the browser asks. Turn your head, blink, open your mouth: the character copies you.',
     'play.t2': '<b>🎤 Use your voice</b>Tick "Lip sync with microphone" and the mouth moves when you talk.',
@@ -83,7 +83,7 @@ const I18N = {
     'faq.a5': 'A half-body character, all 21 expressions, the character file and a demo video. Small adjustments after the preview are fine; big changes or a redo are not included.',
     'foot.call': 'Ready to bring your character to life?',
     'foot.fine': 'Characters are played with Keshin2D (MIT License, © 2026 ろてじん). <a href="engine/LICENSE">License</a> · <a href="engine/THIRD_PARTY_NOTICES.md">Third-party notices</a>. This site is not affiliated with Live2D Inc. or Google.',
-    'js.loading': 'Loading character', 'js.tap': ' Click to make her move', 'js.tapSize': 'About 15–20 MB',
+    'js.loading': 'Loading character', 'js.tap': ' Click to make her move', 'js.tapSize': 'About 2–4 MB',
     'js.tapAria': 'Load the animated character', 'js.frame': 'Animated character', 'js.playFrame': 'Playground character',
     'js.demo': '▶ Auto perform', 'js.mouse': 'Follow mouse',
     'js.swipe': '← Swipe for more characters →', 'js.shopee': 'Order on Shopee', 'js.ruten': 'Order on Ruten', 'js.soon': 'coming soon',
@@ -107,7 +107,7 @@ const I18N = {
     'works.sub': 'キャラをクリックすると読み込まれて動き出します。「マウスを見る」でこちらを見て、表情ボタンで顔が変わります。',
     'play.h': '体験コーナー',
     'play.sub': 'キャラを選んで遊んでみてください。マウス、<b>あなたの顔</b>（カメラ）、<b>あなたの声</b>（マイク）で動かせます。',
-    'play.start': '<span>▶ 体験スタート</span><small>約 20 MB をダウンロードします</small>',
+    'play.start': '<span>▶ 体験スタート</span><small>約 2～4 MB をダウンロードします</small>',
     'play.full': '⛶ 全画面', 'play.open': '↗ 新しいタブで開く',
     'play.t1': '<b>📷 顔で動かす</b>左のパネルの「動かし方」で「カメラ」を選び、ブラウザに聞かれたら「許可」を押してください。首を振る・まばたき・口を開けると、キャラがまねします。',
     'play.t2': '<b>🎤 声で動かす</b>マイクで口パクをオンにすると、話すと口が動きます。',
@@ -134,14 +134,14 @@ const I18N = {
     'faq.a5': '半身のキャラ、21 種類の表情すべて、キャラのファイルとデモ動画。プレビュー後の小さな調整はできます。大きな修正や作り直しは含まれません。',
     'foot.call': 'あなたのキャラ、動かしてみませんか？',
     'foot.fine': 'キャラの再生には Keshin2D（MIT ライセンス、© 2026 ろてじん）を使っています。<a href="engine/LICENSE">ライセンス</a>・<a href="engine/THIRD_PARTY_NOTICES.md">サードパーティー表記</a>。当サイトは Live2D 社、Google とは関係ありません。',
-    'js.loading': 'キャラを読み込み中', 'js.tap': ' クリックで動き出します', 'js.tapSize': '約 15–20 MB',
+    'js.loading': 'キャラを読み込み中', 'js.tap': ' クリックで動き出します', 'js.tapSize': '約 2～4 MB',
     'js.tapAria': '動くキャラを読み込む', 'js.frame': '動くキャラ', 'js.playFrame': '体験用のキャラ',
     'js.demo': '▶ おまかせ', 'js.mouse': 'マウスを見る',
     'js.swipe': '← 左右にスワイプで他のキャラ →', 'js.shopee': '蝦皮で注文', 'js.ruten': '露天で注文', 'js.soon': '近日公開',
   },
 };
 const ZH_JS = {
-  'js.loading': '角色載入中', 'js.tap': ' 點我，讓她動起來', 'js.tapSize': '約 15–20 MB',
+  'js.loading': '角色載入中', 'js.tap': ' 點我，讓她動起來', 'js.tapSize': '約 2～4 MB',
   'js.tapAria': '載入會動的角色', 'js.frame': '會動的角色', 'js.playFrame': '試玩角色',
   'js.demo': '▶ 自動表演', 'js.mouse': '跟著滑鼠',
   'js.swipe': '← 左右滑動看其他角色 →', 'js.shopee': '到蝦皮下單', 'js.ruten': '到露天下單', 'js.soon': '即將上架',
@@ -186,9 +186,9 @@ function applyLang() {
 }
 
 const engineUrl = (model, mode, zoom) =>
-  `engine/index.html?v=20261213014537&model=${encodeURIComponent(model)}&ui=0&bg=room&mode=${mode}${zoom ? '&zoom=' + zoom : ''}`;
+  `engine/index.html?v=20261213014711&model=${encodeURIComponent(model)}&ui=0&bg=room&mode=${mode}${zoom ? '&zoom=' + zoom : ''}`;
 
-// ---- 一次只讓兩隻角色在下載（每隻 15–20 MB，同時全抓會全部一起卡住） ----
+// ---- 一次只讓兩隻角色在下載（每隻約 2–4 MB（12/13 起零件是 WebP），同時全抓還是會一起變慢） ----
 const queue = [];
 let loading = 0;
 function enqueue(fn) { queue.push(fn); pump(); }
@@ -396,7 +396,7 @@ function setupPlayground(cfg) {
   const openLink = $('[data-play-open]'), fullBtn = $('[data-play-full]');
   if (!picker) return;
   let current = cfg.characters[0].model, frame = null;
-  const url = (m) => `engine/index.html?v=20261213014537&model=${encodeURIComponent(m)}&bg=room&mode=mouse`;
+  const url = (m) => `engine/index.html?v=20261213014711&model=${encodeURIComponent(m)}&bg=room&mode=mouse`;
 
   const load = () => {
     start.remove();
