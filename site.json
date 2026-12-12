@@ -23,7 +23,7 @@
         "label": "星猫",
         "note": "当店の看板娘"
       },
-      "poster": "img/poster/hoshineko2.jpg?v=20261213014711"
+      "poster": "img/poster/hoshineko2.jpg?v=20261213024705"
     },
     {
       "model": "dragon",
@@ -37,7 +37,7 @@
         "label": "竜角少女",
         "note": "一枚の絵 → 私たちの制作ライン"
       },
-      "poster": "img/poster/dragon.jpg?v=20261213014711"
+      "poster": "img/poster/dragon.jpg?v=20261213024705"
     },
     {
       "model": "cowmaid",
@@ -51,7 +51,7 @@
         "label": "牛柄メイド",
         "note": "一枚の絵 → 私たちの制作ライン"
       },
-      "poster": "img/poster/cowmaid.jpg?v=20261213014711"
+      "poster": "img/poster/cowmaid.jpg?v=20261213024705"
     },
     {
       "model": "vampire2",
@@ -65,7 +65,7 @@
         "label": "吸血鬼",
         "note": "一枚の絵 → 私たちの制作ライン"
       },
-      "poster": "img/poster/vampire2.jpg?v=20261213014711"
+      "poster": "img/poster/vampire2.jpg?v=20261213024705"
     },
     {
       "model": "usagi",
@@ -79,7 +79,7 @@
         "label": "うさ耳少女",
         "note": "一枚の絵 → 私たちの制作ライン"
       },
-      "poster": "img/poster/usagi.jpg?v=20261213014711"
+      "poster": "img/poster/usagi.jpg?v=20261213024705"
     },
     {
       "model": "claude2",
@@ -93,7 +93,7 @@
         "label": "オレンジ髪の少女",
         "note": "一枚の絵 → 私たちの制作ライン"
       },
-      "poster": "img/poster/claude2.jpg?v=20261213014711"
+      "poster": "img/poster/claude2.jpg?v=20261213024705"
     }
   ],
   "plans": [
@@ -137,5 +137,5 @@
   ],
   "hero": "hoshineko2",
   "hero_zoom": 0.8,
-  "hero_poster": "img/poster/hero_hoshineko2.jpg?v=20261213014711"
+  "hero_poster": "img/poster/hero_hoshineko2.jpg?v=20261213024705"
 }

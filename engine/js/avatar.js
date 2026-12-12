@@ -361,7 +361,7 @@ const PY = 820;                        // 上下の回転軸の高さ = 目・�
 const FACE_TOP = model.curves.face.y0, FACE_H = model.curves.face.R.length;
 const PIV = [1500, 1140];              // かしげの回転中心
 const pose = { sinY: 0, cosY: 1, sinP: 0, cosP: 1, sr: 0, cr: 1, ox: 0, oy: 0, down: 0 };
-const body = { breath: 0, sway: 0, roll: 0, act: 0, tw: 0, sh: 0, sv: 0, sx: null, rv: 0, rx: null, tv: 0, hb: 0 };
+const body = { breath: 0, bc: 0, sway: 0, roll: 0, act: 0, tw: 0, sh: 0, sv: 0, sx: null, rv: 0, rx: null, tv: 0, hb: 0 };
 const FACE_ROWS = model.curves.face, R0 = Math.max(...FACE_ROWS.R);
 const knots = (pts) => (y) => {         // なめらかな折れ線
   if (y <= pts[0][0]) return pts[0][1];
@@ -534,7 +534,28 @@ function headPose(out) {
 }
 // 体。下端（腰）を支点に、絵を歪ませず穏やかな剛体回転と呼吸の上下だけで自然に動かす
 const BODY_BOTTOM = model.yMax;
+// 2026-12-13 (user: "the chest should move with the breath"; trial umatwin_breath): model.json breathChest, measured from the body
+// picture by feasibility/breath_chest.py (cx, cy, rx, ry, ys, sx0, sx1 in model px; lift, shoulder in px; expand a share). With the
+// breath (body.bc = body.breath minus its value at rest: 0 on a held pose, -0.62 .. +0.62 while idle) the body's own mesh is bent here, before the body's usual movement: inside the ellipse
+// round the chest the picture goes up by lift and widens by expand, fully in the middle and to nothing (flat) on the ellipse; the
+// shoulders (|x - cx| past sx0..sx1) go up by shoulder, fully above ys and to nothing at cy. The bottom edge does not move.
+// body.bc 0 (every held pose, so every front still) adds exactly 0, and models without breathChest (or ?breathChest=0) take none of this
+const BREATH_C = q.get('breathChest') === '0' ? null : (model.breathChest || null);
+function breathChest(x, y, out) {
+  const B = BREATH_C, b = body.bc;
+  let nx = x, ny = y;
+  const u = (x - B.cx) / B.rx, v = (y - B.cy) / B.ry, r2 = u * u + v * v;
+  if (r2 < 1) {
+    const w = (1 - r2) * (1 - r2) * b;
+    nx += (x - B.cx) * B.expand * w;
+    ny += -B.lift * w + (y - B.cy) * B.expand * 0.5 * w;
+  }
+  ny -= B.shoulder * b * sstep(B.sx0, B.sx1, Math.abs(x - B.cx)) * (1 - sstep(B.ys, B.cy, y));
+  out[0] = nx; out[1] = ny;
+}
+const tmpB = [0, 0];
 function bodyT(x, y, out) {
+  if (BREATH_C && body.bc) { breathChest(x, y, tmpB); x = tmpB[0]; y = tmpB[1]; }
   const k = clamp((BODY_BOTTOM - y) / 1200, 0, 1.3);
   const dx = x - 1500, dy = y - BODY_BOTTOM;
   const cr = Math.cos(body.roll), sr = Math.sin(body.roll);
@@ -1616,7 +1637,13 @@ function classify(L) {
     } };
   }
   if (path.startsWith('カーディガン') || path.startsWith('上半身')) return bodyPart(L);
-  if (path === '頭/耳') return { cell: 24, deform: earDeform };
+  if (path === '頭/耳') {
+    const p = { cell: 24, deform: earDeform };
+    // 2026-12-13 (whole round face skin): 耳R上 / 耳L上 = a copy of the ear drawn above the face skin, seen only when that ear is on
+    // the near side of a turn (the far ear must stay under the skin). Models without these layers are not changed
+    if (L.name.endsWith('上')) { const sd = L.name.startsWith('耳R') ? 1 : -1; p.alpha = () => sstep(0.04, 0.22, sd * pose.sinY); }
+    return p;
+  }
   if (path === '頭/顔/輪郭/前髪影') {
     // 前髪の影は、落ちている先は肌だが、動きは前髪についていく
     const src = byName[n.replace('影', '')] || L, root = src.y, len = src.h;
@@ -2358,6 +2385,7 @@ function render(time, dt) {
   const bm = tune.bodyMove * USER.body, bm1 = Math.min(bm, 1), bp = time * 0.0018;
   const breath = idle ? Math.sin(bp + 0.45 * bm1 * Math.sin(bp)) : 0;
   body.breath = (breath * 0.5 + 0.5) * (1 + 0.25 * bm1) * USER.body;
+  body.bc = breath * 0.5 * (1 + 0.25 * bm1) * USER.body;   // the breath round its rest value (model.json breathChest). 0 when not idle
   body.sh = idle ? (breath * 0.5 + 0.5) * 3.2 * bm : 0;
   body.hb = idle ? Math.sin(bp - 0.5 * bm1 + 0.45 * bm1 * Math.sin(bp - 0.5 * bm1)) * USER.body : 0;   // 頭は、体より少し遅れて上下する
   // 体は、頭の動きに少し遅れてついてくる（ばね。少し行きすぎてから落ち着く）
