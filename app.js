@@ -1,5 +1,5 @@
 // 展示頁：讀 site.json，放上購物按鈕、對照圖、作品和方案，再加上進場和捲動動畫。
-// 角色用 engine/index.html?v=20261212195336&model=…&ui=0 嵌在 iframe 裡（同一個網站，所以可以直接按引擎藏起來的按鈕：表情、動的方式）。
+// 角色用 engine/index.html?v=20261212215517&model=…&ui=0 嵌在 iframe 裡（同一個網站，所以可以直接按引擎藏起來的按鈕：表情、動的方式）。
 // 動的方式：demo = 引擎的「おまかせ」自動表演（約 14 秒一輪：轉頭、打招呼、換表情、對嘴），mouse = 跟著滑鼠。
 
 // 引擎的表情名稱（日文）→ 網站上顯示的名稱。模型沒有的表情不會出現。
@@ -86,7 +86,7 @@ const I18N = {
     'js.loading': 'Loading character', 'js.tap': ' Click to make her move', 'js.tapSize': 'About 15–20 MB',
     'js.tapAria': 'Load the animated character', 'js.frame': 'Animated character', 'js.playFrame': 'Playground character',
     'js.demo': '▶ Auto perform', 'js.mouse': 'Follow mouse',
-    'js.shopee': 'Order on Shopee', 'js.ruten': 'Order on Ruten', 'js.soon': 'coming soon',
+    'js.swipe': '← Swipe for more characters →', 'js.shopee': 'Order on Shopee', 'js.ruten': 'Order on Ruten', 'js.soon': 'coming soon',
   },
   ja: {
     'meta.title': 'あなたのキャラを動かそう｜2D 動くキャラ制作',
@@ -137,14 +137,14 @@ const I18N = {
     'js.loading': 'キャラを読み込み中', 'js.tap': ' クリックで動き出します', 'js.tapSize': '約 15–20 MB',
     'js.tapAria': '動くキャラを読み込む', 'js.frame': '動くキャラ', 'js.playFrame': '体験用のキャラ',
     'js.demo': '▶ おまかせ', 'js.mouse': 'マウスを見る',
-    'js.shopee': '蝦皮で注文', 'js.ruten': '露天で注文', 'js.soon': '近日公開',
+    'js.swipe': '← 左右にスワイプで他のキャラ →', 'js.shopee': '蝦皮で注文', 'js.ruten': '露天で注文', 'js.soon': '近日公開',
   },
 };
 const ZH_JS = {
   'js.loading': '角色載入中', 'js.tap': ' 點我，讓她動起來', 'js.tapSize': '約 15–20 MB',
   'js.tapAria': '載入會動的角色', 'js.frame': '會動的角色', 'js.playFrame': '試玩角色',
   'js.demo': '▶ 自動表演', 'js.mouse': '跟著滑鼠',
-  'js.shopee': '到蝦皮下單', 'js.ruten': '到露天下單', 'js.soon': '即將上架',
+  'js.swipe': '← 左右滑動看其他角色 →', 'js.shopee': '到蝦皮下單', 'js.ruten': '到露天下單', 'js.soon': '即將上架',
 };
 const t = (k) => (LANG !== 'zh' && I18N[LANG][k]) || ZH_JS[k] || k;
 // config 裡的文字：中文寫在本身，英文日文寫在 en／ja 底下
@@ -172,7 +172,7 @@ function applyLang() {
 }
 
 const engineUrl = (model, mode, zoom) =>
-  `engine/index.html?v=20261212195336&model=${encodeURIComponent(model)}&ui=0&bg=room&mode=${mode}${zoom ? '&zoom=' + zoom : ''}`;
+  `engine/index.html?v=20261212215517&model=${encodeURIComponent(model)}&ui=0&bg=room&mode=${mode}${zoom ? '&zoom=' + zoom : ''}`;
 
 // ---- 一次只讓兩隻角色在下載（每隻 15–20 MB，同時全抓會全部一起卡住） ----
 const queue = [];
@@ -271,7 +271,7 @@ function buildControls(ctl, bar, mode0, tries = 0) {
   const pick = (b) => all.forEach((x) => x.classList.toggle('on', x === b));
   const modeBtns = {};
   const modeBtn = (m, text) => {
-    const b = h('button', { type: 'button', class: 'mode' }, text);
+    const b = h('button', { type: 'button', class: 'mode', 'data-m': m }, text);
     b.addEventListener('click', () => ctl.set(m));
     if (m === mode0) b.classList.add('on');
     modeBtns[m] = b; all.push(b); bar.append(b);
@@ -382,7 +382,7 @@ function setupPlayground(cfg) {
   const openLink = $('[data-play-open]'), fullBtn = $('[data-play-full]');
   if (!picker) return;
   let current = cfg.characters[0].model, frame = null;
-  const url = (m) => `engine/index.html?v=20261212195336&model=${encodeURIComponent(m)}&bg=room&mode=mouse`;
+  const url = (m) => `engine/index.html?v=20261212215517&model=${encodeURIComponent(m)}&bg=room&mode=mouse`;
 
   const load = () => {
     start.remove();
@@ -510,6 +510,27 @@ async function main() {
 
   setupPlayground(cfg);
   setupReveal();
+  setupMobileBar(cfg);
+}
+
+// ---- 手機：作品改成左右滑；捲過首屏後，底部固定一條「到露天下單」 ----
+function setupMobileBar(cfg) {
+  const works = $('[data-works]');
+  works.after(h('p', { class: 'swipe-hint' }, t('js.swipe')));
+  if (!cfg.shop.ruten) return;
+  const bar = h('div', { class: 'mbar' },
+    h('span', { class: 'mbar-price' }, 'NT$100'),
+    h('a', { class: 'btn ruten', href: cfg.shop.ruten, target: '_blank', rel: 'noopener' }, t('js.ruten')));
+  document.body.append(bar);
+  const ctas = [...document.querySelectorAll('[data-shop-buttons]')];
+  const seen = new Set();
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+    const pastHero = scrollY > innerHeight * 0.6;
+    bar.classList.toggle('on', pastHero && seen.size === 0);
+  });
+  ctas.forEach((c) => io.observe(c));
+  addEventListener('scroll', () => bar.classList.toggle('on', scrollY > innerHeight * 0.6 && seen.size === 0), { passive: true });
 }
 
 main();

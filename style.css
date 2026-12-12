@@ -16,6 +16,7 @@ h2 { font-size: clamp(24px, 3vw, 32px); margin: 0 0 8px; }
 h3 { margin: 0; font-size: 18px; }
 .sub { color: var(--dim); margin: 0 0 32px; }
 
+section[id] { scroll-margin-top: 56px; }
 /* 頂部 */
 .top { position: sticky; top: 0; z-index: 10; background: rgba(251, 249, 253, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 .top-in { display: flex; align-items: center; justify-content: space-between; height: 56px; }
@@ -288,3 +289,64 @@ body.opened .mascot-tag { opacity: 1; transform: none; }
 section h2::after { content: '✦'; margin-left: 10px; font-size: .55em; vertical-align: .45em; color: var(--gold); }
 .plan.pick .tag::before { content: '★ '; color: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .hero-stage-wrap::before, .hero-stage-wrap::after { animation: none; } }
+
+/* ---- 手機版（2026-12-12）：頂部兩排、首屏角色先出現、作品左右滑、試玩區留邊可捲、底部下單條 ---- */
+.swipe-hint, .mbar { display: none; }
+@media (max-width: 720px) {
+  section { padding: 52px 0; }
+  section[id] { scroll-margin-top: 84px; }
+  .wrap { padding: 0 16px; }
+  /* 頂部：第一排店名＋語言，第二排選單可左右滑 */
+  .top-in { flex-wrap: wrap; height: auto; padding-top: 8px; row-gap: 2px; }
+  .brand { white-space: nowrap; }
+  .top nav { display: contents; }
+  .top nav .langs { order: 1; margin-left: auto; }
+  .top nav a { order: 2; margin: 0; padding: 8px 12px 10px; font-size: 15px; }
+  .top nav a:first-child { padding-left: 0; }
+  .top-in::after { content: ''; order: 1; flex-basis: 100%; }
+  /* 首屏：角色放上面、小一點，字在下面 */
+  .hero { padding: 24px 0 40px; }
+  .hero-in { gap: 22px; }
+  .hero-stage-wrap { order: -1; max-width: 300px; margin-top: 40px; }
+  .hero-stage-wrap::before, .hero-stage-wrap::after { width: 58px; height: 54px; top: -34px; }
+  .hero-text { text-align: center; }
+  .rotator, .cta { justify-content: center; }
+  .lead { font-size: 16px; }
+  .price-line .big { font-size: 36px; }
+  .cta .btn { flex: 1 1 100%; justify-content: center; padding: 14px 22px; }
+  .cta .btn[aria-disabled="true"] { display: none; }   /* 蝦皮還沒上架：手機上不占位置 */
+  .scroll-cue { display: none; }
+  .b1 { width: 260px; height: 260px; }
+  /* 作品：一張一張左右滑 */
+  .works { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 4px 16px 12px;
+    scrollbar-width: none; overscroll-behavior-x: contain; }
+  .works::-webkit-scrollbar { display: none; }
+  .works .work { flex: 0 0 80%; scroll-snap-align: center; }
+  .works .reveal { opacity: 1; transform: none; }
+  .swipe-hint { display: block; text-align: center; color: var(--dim); font-size: 13px; margin: 4px 0 0; }
+  /* 表情按鈕：手指好按 */
+  .exprs { gap: 8px; }
+  .exprs button { padding: 7px 14px; font-size: 14px; }
+  /* 試玩區：框小一點，上下留空間讓手指可以捲頁面 */
+  .play-stage { height: 64svh; }
+  .play-tools button, .play-tools a { padding: 12px 0; font-size: 15px; }
+  .picker { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 16px; padding: 2px 16px; }
+  .picker::-webkit-scrollbar { display: none; }
+  .picker button { flex: 0 0 auto; }
+  .faq summary { padding: 4px 0; }
+  /* 底部固定的下單條：捲過首屏、而且畫面上看不到下單按鈕時才出現 */
+  .mbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; align-items: center; gap: 12px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .95); backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line); transform: translateY(110%); transition: transform .3s; }
+  .mbar.on { transform: none; }
+  .mbar-price { font-weight: 800; font-size: 20px; color: var(--accent); }
+  .mbar .btn { flex: 1; justify-content: center; }
+  footer { padding-bottom: 96px; }
+}
+/* 觸控螢幕：作品和對照的角色只看不操作（手指滑過去才能捲頁面），沒有滑鼠所以不顯示「跟著滑鼠」和鍵盤提示 */
+@media (pointer: coarse) {
+  .work .stage iframe, #compare .stage iframe { pointer-events: none; }
+  .exprs button[data-m="mouse"] { display: none; }
+  .play-tips li[data-i18n="play.t4"], .play-tips li[data-i18n="play.t5"] { display: none; }
+  .work:hover .stage, .plan.shown:hover, .steps li.shown:hover { transform: none; translate: none; box-shadow: none; }
+}
