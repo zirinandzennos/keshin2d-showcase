@@ -1,5 +1,5 @@
 // 展示頁：讀 site.json，放上購物按鈕、對照圖、作品和方案，再加上進場和捲動動畫。
-// 角色用 engine/index.html?v=20261212215810&model=…&ui=0 嵌在 iframe 裡（同一個網站，所以可以直接按引擎藏起來的按鈕：表情、動的方式）。
+// 角色用 engine/index.html?v=20261213014537&model=…&ui=0 嵌在 iframe 裡（同一個網站，所以可以直接按引擎藏起來的按鈕：表情、動的方式）。
 // 動的方式：demo = 引擎的「おまかせ」自動表演（約 14 秒一輪：轉頭、打招呼、換表情、對嘴），mouse = 跟著滑鼠。
 
 // 引擎的表情名稱（日文）→ 網站上顯示的名稱。模型沒有的表情不會出現。
@@ -186,7 +186,7 @@ function applyLang() {
 }
 
 const engineUrl = (model, mode, zoom) =>
-  `engine/index.html?v=20261212215810&model=${encodeURIComponent(model)}&ui=0&bg=room&mode=${mode}${zoom ? '&zoom=' + zoom : ''}`;
+  `engine/index.html?v=20261213014537&model=${encodeURIComponent(model)}&ui=0&bg=room&mode=${mode}${zoom ? '&zoom=' + zoom : ''}`;
 
 // ---- 一次只讓兩隻角色在下載（每隻 15–20 MB，同時全抓會全部一起卡住） ----
 const queue = [];
@@ -396,7 +396,7 @@ function setupPlayground(cfg) {
   const openLink = $('[data-play-open]'), fullBtn = $('[data-play-full]');
   if (!picker) return;
   let current = cfg.characters[0].model, frame = null;
-  const url = (m) => `engine/index.html?v=20261212215810&model=${encodeURIComponent(m)}&bg=room&mode=mouse`;
+  const url = (m) => `engine/index.html?v=20261213014537&model=${encodeURIComponent(m)}&bg=room&mode=mouse`;
 
   const load = () => {
     start.remove();
