@@ -363,3 +363,8 @@ section h2::after { content: '✦'; margin-left: 10px; font-size: .55em; vertica
   .play-tips li[data-i18n="play.t4"], .play-tips li[data-i18n="play.t5"] { display: none; }
   .work:hover .stage, .plan.shown:hover, .steps li.shown:hover { transform: none; translate: none; box-shadow: none; }
 }
+
+/* 2026-12-13 首屏下面的大展示台（白瀨千紗） */
+.feature { text-align: center; }
+.feature-stage-wrap { max-width: 640px; margin: 0 auto; }
+.feature-stage { box-shadow: 0 30px 60px -30px rgba(122, 92, 240, .35), 0 0 0 8px rgba(255, 255, 255, .7), 0 0 0 9px #e6defc; }

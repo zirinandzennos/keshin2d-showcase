@@ -1,5 +1,5 @@
 // 展示頁：讀 site.json，放上購物按鈕、對照圖、作品和方案，再加上進場和捲動動畫。
-// 角色用 engine/index.html?v=20261213024705&model=…&ui=0 嵌在 iframe 裡（同一個網站，所以可以直接按引擎藏起來的按鈕：表情、動的方式）。
+// 角色用 engine/index.html?v=20261213214538&model=…&ui=0 嵌在 iframe 裡（同一個網站，所以可以直接按引擎藏起來的按鈕：表情、動的方式）。
 // 動的方式：demo = 引擎的「おまかせ」自動表演（約 14 秒一輪：轉頭、打招呼、換表情、對嘴），mouse = 跟著滑鼠。
 
 // 引擎的表情名稱（日文）→ 網站上顯示的名稱。模型沒有的表情不會出現。
@@ -52,6 +52,8 @@ const I18N = {
     'cmp.sub': 'On the left: layers drawn one by one with AI. On the right: the character we made from <b>those same layers</b>.',
     'cmp.l': 'What you get on your own', 'cmp.lcap': 'A few transparent layers that do not move',
     'cmp.r': 'After we work on it', 'cmp.rcap': 'Turns its head, blinks, and its hair sways',
+    'feat.h': 'New character · Chisa Shirase',
+    'feat.sub': 'Click to load her and watch her perform. Press "Follow mouse" to make her look at you, or press an expression to change her face.',
     'works.h': 'Works',
     'works.sub': 'Click a character to load it and watch it perform. Press "Follow mouse" to make it look at you, or press an expression to change its face.',
     'play.h': 'Playground',
@@ -103,6 +105,8 @@ const I18N = {
     'cmp.sub': '左は AI で一枚ずつ描いたレイヤー。右は<b>同じレイヤー</b>から私たちが作ったキャラです。',
     'cmp.l': '自分で用意したもの', 'cmp.lcap': '背景が透明なレイヤー数枚。動きません',
     'cmp.r': '私たちが作ると', 'cmp.rcap': '首を振り、まばたきし、髪がゆれます',
+    'feat.h': '新キャラ・白瀬千紗',
+    'feat.sub': 'クリックすると読み込まれて動き出します。「マウスを見る」でこちらを見て、表情ボタンで顔が変わります。',
     'works.h': '作品',
     'works.sub': 'キャラをクリックすると読み込まれて動き出します。「マウスを見る」でこちらを見て、表情ボタンで顔が変わります。',
     'play.h': '体験コーナー',
@@ -186,7 +190,7 @@ function applyLang() {
 }
 
 const engineUrl = (model, mode, zoom) =>
-  `engine/index.html?v=20261213024705&model=${encodeURIComponent(model)}&ui=0&bg=room&mode=${mode}${zoom ? '&zoom=' + zoom : ''}`;
+  `engine/index.html?v=20261213214538&model=${encodeURIComponent(model)}&ui=0&bg=room&mode=${mode}${zoom ? '&zoom=' + zoom : ''}`;
 
 // ---- 一次只讓兩隻角色在下載（每隻約 2–4 MB（12/13 起零件是 WebP），同時全抓還是會一起變慢） ----
 const queue = [];
@@ -396,7 +400,7 @@ function setupPlayground(cfg) {
   const openLink = $('[data-play-open]'), fullBtn = $('[data-play-full]');
   if (!picker) return;
   let current = cfg.characters[0].model, frame = null;
-  const url = (m) => `engine/index.html?v=20261213024705&model=${encodeURIComponent(m)}&bg=room&mode=mouse`;
+  const url = (m) => `engine/index.html?v=20261213214538&model=${encodeURIComponent(m)}&bg=room&mode=mouse`;
 
   const load = () => {
     start.remove();
@@ -504,6 +508,8 @@ async function main() {
   }
 
   // 首屏：第一隻角色，純展示（不能操作）。開幕動畫跑完才開始載入；下面其他角色都要按了才載
+  // 首屏下面的大展示台（config 的 feature）。沒有時整區拿掉
+  if (cfg.feature) $('.feature-stage').dataset.live = cfg.feature; else $('#feature').remove();
   const hero = $('.hero-stage');
   const hc = cfg.characters.find((c) => c.model === cfg.hero) || cfg.characters[0];   // 代言角色（config 的 hero）
   hero.dataset.live = hc.model;

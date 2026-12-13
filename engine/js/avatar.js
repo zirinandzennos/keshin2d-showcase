@@ -95,6 +95,11 @@ const TUNE = [
   // 横を向いたとき、目と眉を、あご先と同じだけ動かす（0 で前と同じ = 目が、あご・口・鼻より遅れて、顔の下半分が前へ突き出て見える）。
   // ねらい: 左右いっぱいでも、あご先が、両目のまん中の真下にある。makeGroup の opt.xz
   { key: 'eyeFit', label: '横向きで、目と眉を、あご先に合わせて動かす', min: 0, max: 1.3, def: 0 },
+  // 2026-12-13 (chisa, user: turning the head a hole opens beside the far eye; measured at 30°: the face's far edge moves 19 px, the
+  // side lock beside it 52 px): the front hair's shell gave the lock beside the face nearly the depth of the bangs' middle, so on the
+  // far side the lock ran away from the cheek. 0 = as before. With it, the front hair's depth falls off towards the far side
+  // (the far side of the hair is squeezed, as the far cheek is; the near side moves as before)
+  { key: 'hairFar', label: '横向きで、奥の側の横髪を、顔の輪郭から離さない', min: 0, max: 1.2, def: 0 },
   // 斜めを向いたとき、顔の中心線を傾ける（0 で前と同じ = 上下を向いても、左右の位置が変わらない）。
   // 下を向くと目が先へ、上を向くとあご先が先へ出る（頭を、立体として回したときの動き）。あご先の高さを支点に、頭の全体（髪・帽子も）を横へずらす。tiltT
   { key: 'headTilt', label: '斜めで、顔の中心線を傾ける', min: 0, max: 1.6, def: 0 },
@@ -438,7 +443,7 @@ const SHELL = {
   back1: shell(508, -0.3, 1), back2: shell(508, -0.5, 1), bun: shell(508, -0.25, 1),
   // 房モデル用: 半幅を広く取り、頭頂から前髪・横髪にかけて奥行きが急変しないようにする（横向き時の途中ゆがみを防ぐ）
   // 前の髪（前髪・横髪・前髪下地）は同じ殻を使い、横向きで房どうしがずれてすき間が開かないようにする
-  clumpFront: { R: () => 640, Zc: (y) => lerp(0.55, 0.90, sstep(40, 620, y)) * R0, Z0: zero, band: 0, k: 1, bulge: () => 0.08 },
+  clumpFront: { R: () => 640, Zc: (y) => lerp(0.55, 0.90, sstep(40, 620, y)) * R0, Z0: zero, band: 0, k: 1, bulge: () => 0.08, far: 0.8 },
   clumpBack:  { R: () => 680, Zc: (y) => lerp(-0.22, -0.46, sstep(40, 620, y)) * R0, Z0: zero, band: 0, k: 1, bulge: () => 0.08 },
   // 帽子: 上から下まで同じ奥行き・広い半幅（クラゲの傘・垂れの端まで歪まず一体で頭と一緒に動く）
   hat: HD ? { R: () => 960, Zc: (y) => lerp(HD.yawTop, HD.yawBrim, HD.f(y)) * R0, Z0: zero, band: 0, k: 1, bulge: () => 0.05,
@@ -475,6 +480,7 @@ const DOWN_CHIN = q.has('downChin') ? +q.get('downChin') : (typeof model.downChi
 const DOWN_BULGE = q.has('downBulge') ? +q.get('downBulge') : (typeof model.downBulge === 'number' ? model.downBulge : 0);
 let JAW_KEEP = 0;   // tune.jawKeep (or ?jawKeep=), set every frame with the pose
 let tiltT = 0;                           // 今の姿勢の傾き（高さ 1 あたりの、横のずれ）。毎フレーム、姿勢と一緒に決める
+let HAIR_FAR = 0; const HF0 = q.has('hf0') ? +q.get('hf0') : 0.15, HF1 = q.has('hf1') ? +q.get('hf1') : 0.6;   // tune.hairFar (or ?hairFar=), set every frame with the pose
 const sm = [0, 0];
 function surfMap(S, x, y, out) {
   const R = S.R(y), dx = x - HX;
@@ -487,6 +493,7 @@ function surfMap(S, x, y, out) {
   const lim = Math.min((0.8 * R) / (1.5 * Math.max(as, 1e-4)), 1.2 * R);
   if (A > lim) A = lim; else if (A < -lim) A = -lim;
   const bell = 1 - Math.pow(Math.abs(u), 1.5);
+  if (S.far && HAIR_FAR > 0 && us > 0) A *= 1 - Math.min(HAIR_FAR, 1.2) * S.far * sstep(HF0, HF1, us);   // tune.hairFar
   const z = z0 + A * bell;
   const near = Math.pow((1 - us) / 2, 1.5), far = ((1 + us) / 2) ** 2;
   // 上下用の奥行き（輪郭の端だけ別の値。中央は同じ）
@@ -1531,6 +1538,7 @@ function earDeform(x, y, out) {
 //   stand: true（上へ伸びる毛 sprout は、書かなければ true。ほかは false = 前と同じ）: 面から立っている物。位置は、付いている点と同じに動かし、
 //          向きは、頭のかしげだけを写す（面の縮みは写さない）。面に寝ている物（ヘアピン）は、面と一緒に縮むが、面から立つ毛は、縮まない。
 //          写すと、右を向いたときだけ幅が 1 割 狭くなり（左では狭くならない）、下を向くと高さが 6% 縮んだ
+const EAR_FAR = q.has('earFarHide') ? q.get('earFarHide').split(',').map(Number) : (model.earFarHide || null);
 const FRAME_H = 12;
 function makeFrame(spec, ax0, ay0, standDef = false) {
   const ax = spec.anchor ? spec.anchor[0] : ax0, ay = spec.anchor ? spec.anchor[1] : ay0;
@@ -1596,7 +1604,13 @@ function classify(L) {
   // 肌の絵に入れたままだと、下を向くと、目が印の上へ滑って隠れ、上を向くと、印が口の横まで取り残される。顔の輪郭の内側だけに描く
   if ((model.eyeAttach || []).includes(n)) return eyeFollowPart(FACE);
   // ピンごとに分けた髪飾り（model.json の rigidPins。組み立ての道具の pin_split）: 1 本ずつ、留めている房に付いた固い板として動かす
-  if (model.rigidPins && model.rigidPins[n]) { const f = pinFrame(n); return { cell: 40, deform: (x, y, out) => f.apply(x, y, out) }; }
+  if (model.rigidPins && model.rigidPins[n]) {
+    const f = pinFrame(n), p = { cell: 40, deform: (x, y, out) => f.apply(x, y, out) }, sp = model.rigidPins[n];
+    // 2026-12-13 (chisa, user: "the earrings must not fly"): a thing pinned on an ear (surf 'ear': earring) goes with that ear.
+    // On the far side of a turn the ear goes behind the face; the earring is drawn in front of the face, so it fades out there
+    if (sp.surf === 'ear') { const sg = sp.anchor[0] < HX ? -1 : 1; p.alpha = () => 1 - sstep(0.1, 0.26, sg * pose.sinY); }
+    return p;
+  }
   if (CLUMPS && CLUMPS[n]) return clumpPart(L, CLUMPS[n]);
   if (HFIELD && LOCKS[n]) return lockPart(L, LOCKS[n]);
   if (HFIELD && HBASES[n]) return basePart(L, HBASES[n]);
@@ -1642,6 +1656,10 @@ function classify(L) {
     // 2026-12-13 (whole round face skin): 耳R上 / 耳L上 = a copy of the ear drawn above the face skin, seen only when that ear is on
     // the near side of a turn (the far ear must stay under the skin). Models without these layers are not changed
     if (L.name.endsWith('上')) { const sd = L.name.startsWith('耳R') ? 1 : -1; p.alpha = () => sstep(0.04, 0.22, sd * pose.sinY); }
+    // 2026-12-13 (chisa, user: turning the head, the ear shows in the opening beside the far eye): model.json earFarHide [from, to]
+    // (|sin| of the turn; ?earFarHide=0.05,0.2): an ear that the front hair covers at rest fades out when it is on the far side
+    // (there it lies behind the cheek; what shows between the lock and the cheek is the hair behind). Not set = as before
+    else if (EAR_FAR && (Array.isArray(EAR_FAR) || EAR_FAR[L.name])) { const sd = L.name.startsWith('耳R') ? -1 : 1, ef = Array.isArray(EAR_FAR) ? EAR_FAR : EAR_FAR[L.name]; p.alpha = () => 1 - sstep(ef[0], ef[1], sd * pose.sinY); }   // per ear: { '耳R': [from, to] }
     return p;
   }
   if (path === '頭/顔/輪郭/前髪影') {
@@ -1688,6 +1706,13 @@ function classify(L) {
   if (path.startsWith('頭/顔/瞳L')) return eyePart(L, 'L');
   if (path === '頭/顔/眉毛') return browPart(L, n.endsWith('R') ? 'R' : 'L');
   // model.json の hairRigid に名前のあるレイヤー（編み込みなど）は、頭に付けたまま動かす（ばねで揺らさない）
+  // 2026-12-13 (chisa, user: "the band moves too much, it does not look as if it were on the head"): an ornament lying on the
+  // hair (model.json onHair) is on the skull, not out on the fringe: its depth is a fraction of the front hair's
+  // (model.json onHairDepth, default 0.6: at 0.3 skin showed between band and hair on a turn looking down; URL bandZ), so on a turn it shifts that much less
+  if (path === '頭/前髪' && (model.onHair || []).includes(n)) {
+    const f = q.has('bandZ') ? +q.get('bandZ') : (model.onHairDepth ?? 0.6), S0 = CLUMPS ? SHELL.clumpFront : SHELL.bangs;
+    return hairPart(L, null, Object.assign({}, S0, { Zc: (y) => S0.Zc(y) * f, ZP: S0.Zc }), L.y, L.h);   // ZP: looking up / down it keeps the front hair's depth (else skin shows between the band and the hair)
+  }
   if (path === '頭/前髪') return hairPart(L, (model.hairRigid || []).includes(n) ? null : bangsGroup(n), CLUMPS ? SHELL.clumpFront : SHELL.bangs, L.y, L.h);
   // model.json の pinAttach が "skin" なら、髪飾りを、頭の面に沿って点ごとに動かす（頭の左右の上に 2 つある結び目のリボンなど。
   // 前髪の上のヘアピン用の pin は、奥行きが前髪と同じで、1 つの塊として動くので、頭の横の飾りは、横を向くと内側へ動きすぎる）。書かなければ前と同じ
@@ -2409,6 +2434,7 @@ function render(time, dt) {
   // 2026-12-12 (ookami, user: jawKeep on every pose nails the chin under the neck, the jaw is crooked on a turn; only the laugh is to be fixed):
   // model.json laughJawKeep (0-1, default 0; ?laughJaw=) works only while the laugh's head motion runs (its envelope LAUGH_E)
   JAW_KEEP = Math.max(q.has('jawKeep') ? +q.get('jawKeep') : tune.jawKeep, LAUGH_JAW * LAUGH_E);
+  HAIR_FAR = q.has('hairFar') ? +q.get('hairFar') : tune.hairFar;
   // 2026-12-12 (user: "turning is fine now; looking up and down the chin deforms and the eyes deform"): model.json pitchJaw (0-1,
   // default 0 = as before; ?pitchJaw=): the jaw keeps its drawn shape while the head looks up / down (looking up it was pressed
   // wide and flat with corners, looking down short and round). It works only face-on and fades out as the head turns (0 from
@@ -2419,7 +2445,7 @@ function render(time, dt) {
   pose.down = clamp((-F.pitch / 25) * tune.downMax / 31, 0, 1);
   bodyT(PIV[0], PIV[1], tmp);
   pose.ox = tmp[0] - PIV[0];
-  pose.oy = tmp[1] - PIV[1] + (idle ? body.hb * 1.5 : 0);
+  pose.oy = tmp[1] - PIV[1] + (idle ? body.hb * 1.5 : 0) - (BREATH_C && BREATH_C.head ? BREATH_C.head * body.bc : 0);   // breathChest.head: the head rides up on the shoulders with the breath (0 on a held pose)
 
   stepSway(dt, time);
   if (skipDraw) return;
