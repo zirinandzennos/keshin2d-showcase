@@ -3577,6 +3577,46 @@ window.__ready = true;
 window.__state = () => ({ mode, expr: exprName, yaw: cur.yaw, pitch: cur.pitch, user: Object.assign({}, USER) });   // 確認の道具（uicheck.mjs）が読む
 // 揺れ物の今の状態（確認の道具 livecap.mjs --probe が読む。何回揺れて、何秒で止まるかを、数字で見るため）。J は、固い板（frame）の一次の変換
 window.__phys = () => PHYS.map((s) => ({ id: s.id, phi: s.phi, phi2: s.phi2, by: s.by, J: s.frameObj ? Array.from(s.frameObj.J) : null }));
+// 2026-12-14 (motion check, feasibility/qc_track.py reads it through partsgen/tools/track.mjs): where things are on THIS frame, after
+// all the deforming, in model px. READ ONLY - nothing here changes a pose, a spring or the picture; it reads what the last render() left.
+//   pts     eyeR / eyeL / browR / browL (the parts' base points), browRc / browLc (the brow pictures' centres, with the expression's lift),
+//           nose, mouth, chin, top (the face outline's top), faceR0..4 / faceL0..4 (the outline at 5 heights; R = the screen's left),
+//           forehead (top edge's middle of the bangs' shadow layer 前髪1影; absent when the model has none)
+//   layers  per layer [4 corners (tl tr bl br), centre, alpha now]; opt.verts = true adds every mesh vertex (verts[name] = [x, y, ...]);
+//           opt.at = { layer name: [[u, v], ...] } adds at[name] = where those places of the layer's box (0..1) are now
+//   pose    what the frame was drawn with
+window.__keshinTrack = (opt) => {
+  const o = [0, 0], r1 = (v) => Math.round(v * 10) / 10, P = (g, x, y) => { g.apply(x, y, o); return [r1(o[0]), r1(o[1])]; };
+  const at = (p, u, v) => {   // the deformed mesh at (u, v) of the layer's box (0..1), between its vertices
+    const L = p.L, nx = Math.max(2, Math.ceil(L.w / p.cell)), ny = Math.max(2, Math.ceil(L.h / p.cell)), d = p.mesh.pos;
+    const fi = clamp(u * nx, 0, nx), fj = clamp(v * ny, 0, ny), i = Math.min(Math.floor(fi), nx - 1), j = Math.min(Math.floor(fj), ny - 1), a = fi - i, b = fj - j;
+    const k = (ii, jj) => (jj * (nx + 1) + ii) * 2, k00 = k(i, j), k10 = k(i + 1, j), k01 = k(i, j + 1), k11 = k(i + 1, j + 1);
+    return [r1(lerp(lerp(d[k00], d[k10], a), lerp(d[k01], d[k11], a), b)), r1(lerp(lerp(d[k00 + 1], d[k10 + 1], a), lerp(d[k01 + 1], d[k11 + 1], a), b))];
+  };
+  const pts = {}, layers = {}, verts = {};
+  for (const k of ['R', 'L']) { pts['eye' + k] = P(eyes[k].group, eyes[k].cx, eyes[k].cy); pts['brow' + k] = P(brows[k], brows[k].ax, brows[k].ay); }
+  pts.nose = P(nose, nose.ax, nose.ay); pts.mouth = P(mouth.group, mouth.group.ax, mouth.group.ay);
+  if (pFace) {
+    const Rr = FACE_ROWS.R, n = Rr.length, F5 = [0.15, 0.35, 0.55, 0.75, 0.9];
+    const S = (x, y) => { pFace.deform(x, y, o); return [r1(o[0]), r1(o[1])]; };
+    pts.top = S(HX, FACE_TOP); pts.chin = S(HX, FACE_TOP + n - 1);
+    F5.forEach((f, i) => { const j = Math.round(f * (n - 1)); pts['faceR' + i] = S(HX - Rr[j], FACE_TOP + j); pts['faceL' + i] = S(HX + Rr[j], FACE_TOP + j); });
+  }
+  for (const p of parts) {
+    if (!p.mesh || !p.mesh.rest) continue;
+    let a = 0; try { a = (p.alpha() * (p.L.hidden && !p.diff ? 0 : 1)) * p.L.opacity; } catch (e) { a = -1; }
+    layers[p.L.name] = [at(p, 0, 0), at(p, 1, 0), at(p, 0, 1), at(p, 1, 1), at(p, 0.5, 0.5), r1(a)];
+    if (p.L.path === '頭/顔/輪郭/前髪影' && !pts.forehead) pts.forehead = at(p, 0.5, 0);
+    if (p.L.path === '頭/顔/眉毛' && !pts['brow' + (p.L.name.endsWith('R') ? 'R' : 'L') + 'c']) pts['brow' + (p.L.name.endsWith('R') ? 'R' : 'L') + 'c'] = at(p, 0.5, 0.5);
+    if (opt && opt.verts) verts[p.L.name] = Array.from(p.mesh.pos, r1);
+  }
+  const out = { model: MODEL_NAME, mode, expr: exprName, t: nowT / 1000, actLen: ACT_LEN,
+    piv: PIV, pose: { yaw: cur.yaw, pitch: cur.pitch, roll: cur.roll, sinY: pose.sinY, sinP: pose.sinP, sr: pose.sr, cr: pose.cr, ox: pose.ox, oy: pose.oy },
+    f: { eyeR: F.eyeR, eyeL: F.eyeL, browY: F.browY, mouthOpen: F.mouthOpen }, view: { cx: VIEW.cx, cy: VIEW.cy, half: VIEW.half }, pts, layers };
+  if (opt && opt.verts) out.verts = verts;
+  if (opt && opt.at) { out.at = {}; for (const p of parts) if (opt.at[p.L.name] && p.mesh && p.mesh.rest) out.at[p.L.name] = opt.at[p.L.name].map((q2) => at(p, q2[0], q2[1])); }
+  return out;
+};
 
 // ---- 計測用（?probe=1）: 今の姿勢で、頭の輪郭・あご先・瞳が画面のどこへ行くかをページのタイトルに書き出す。
 // 顔のパーツの位置関係を、姿勢ごとに数字で比べるためのもの（読むのは partsgen/tools/ref/probe.mjs。奥の目と輪郭は eyeedge.py）
