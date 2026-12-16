@@ -484,8 +484,9 @@ let HAIR_FAR = 0; const HF0 = q.has('hf0') ? +q.get('hf0') : 0.15, HF1 = q.has('
 const sm = [0, 0];
 function surfMap(S, x, y, out) {
   const R = S.R(y), dx = x - HX;
-  const u = clamp(dx / R, -1, 1), over = dx - u * R;
-  const sY = pose.sinY, as = Math.abs(sY), sg = sY < 0 ? -1 : 1, us = u * sg;   // us: -1 手前の端 … +1 奥の端
+  let u = clamp(dx / R, -1, 1); const over = dx - u * R;
+  const sY = pose.sinY, as = Math.abs(sY), sg = sY < 0 ? -1 : 1;
+  const us = u * sg;   // us: -1 手前の端 … +1 奥の端
   const z0 = S.Z0(y) * S.k * tune.depth;
   let A = (S.Zc(y) - S.Z0(y)) * S.k * tune.depth;
   // 面が折り返さない上限。幅が狭いところ（頭のてっぺん・あご先）では奥行きの差も小さくする。
@@ -520,7 +521,20 @@ function surfMap(S, x, y, out) {
   // (3) 奥側の端のふくらみ: 奥を向いた側は頬の丸みが輪郭になるので、少し外へ出る（最大 +0.11R）
   out[0] = HX + u * R + over + z * sY + sg * (R + S.band) * ((1 - pose.cosY) * near + S.bulge(y) * (1 - DOWN_BULGE * pose.down) * (1 - BULGE_END * sstep(0.22, 0.5, as)) * as * far * (1 - topW) + fdG * (1 - topW)) + crownX + tiltT * (y - TILT_Y0);
   out[1] = pitchY(y, zP * pose.cosY);
+  // FACE_SKIN only (model.json skinFarSqueeze, 2026-12-16; user: on a turn a mark on the far cheek must close in on the face's
+  // outline, as on a round surface; it stayed in the middle of the cheek): on the far half, the distance on screen from the far
+  // outline's line (its inner side, skinLineW px in from the face's edge) is shortened by up to skinFarSqueeze (full at a 30 degree turn). The line and the middle (us = 0) stay
+  // where they were, so the layers around the face do not move
+  if (S.farSq && us > 0 && as > 1e-3) {
+    // anchor: the inner side of the outline's line on the cheek; from the jaw down (840-940) back to the band's inner side, as the
+    // jaw's dark line lies further in and was cut into a jagged line
+    surfMap(S.plain, HX + sg * (R + Math.max(S.band - SKIN_LINE_W, 0) * (1 - sstep(840, 940, yIn))), yIn, sm2);
+    const c = S.farSq * Math.min(as / 0.5, 1.2) * sstep(0, 0.6, us);
+    const dE = (sm2[0] - out[0]) * sg;   // > 0 inside the line; the line itself is left as it was
+    if (dE > 0) out[0] = sm2[0] - sg * dE * (1 - Math.min(c, 0.9));
+  }
 }
+const sm2 = [0, 0];
 // 上下の回転。軸は目の高さ。上を向くと手前（奥行き +）は上がり、後ろ（耳）は下がる
 function pitchY(y, z1) {
   if (pose.down > 0 && z1 < 0) z1 = 0;                      // 下向きでは、後ろ側は下がったままにしない（耳は動かない）
@@ -1482,6 +1496,12 @@ function browPart(L, key) {
 }
 // 肌に貼りついているもの（頬の赤み・影など）。輪郭そのもの（輪郭ベース・輪郭線）は SKIN、塗りは SHADE を使う
 const SHADE = Object.assign({}, SKIN, { Z0P: (y) => 0.85 * SKIN.Zc(y), Z0D: null });
+// 2026-12-16 (claude2_skinturn trial, user: on a turn the mole on the far cheek should close in on the face's outline, as on a
+// round surface; it stayed in the middle of the cheek): the face skin (輪郭ベース and the turn shades on it) squeezes its far half
+// against the far outline, model.json skinFarSqueeze (?skinFarSqueeze=; 0 or not written = as before; below 1)
+const SKIN_LINE_W = q.has('skinLineW') ? +q.get('skinLineW') : typeof model.skinLineW === 'number' ? model.skinLineW : 14;   // outline line kept whole (px)
+const SKIN_FAR_SQ = q.has('skinFarSqueeze') ? +q.get('skinFarSqueeze') : typeof model.skinFarSqueeze === 'number' ? model.skinFarSqueeze : 0;
+const FACE_SKIN = SKIN_FAR_SQ > 0 ? Object.assign({}, SKIN, { farSq: Math.min(SKIN_FAR_SQ, 0.9), plain: SKIN }) : SKIN;
 function skinPart(sel) {
   const S = sel === FACE ? SHADE : SKIN;
   return { cell: 28, sel1: sel || NONE, deform: (x, y, out) => { surfMap(S, x, y, out); headPose(out); } };
@@ -1681,7 +1701,7 @@ function classify(L) {
     const isLine = n === '輪郭線';
     const p = skinPart(n === '輪郭ベース' || isLine ? NONE : FACE);
     p.cell = isLine ? 20 : 24;
-    const S = n === '頬' ? SHADE : SKIN;   // 顔影は輪郭の形に沿った影なので輪郭と同じ動き。頬の赤みだけ平らに上下させる
+    const S = n === '頬' ? SHADE : (n === '輪郭ベース' || n.startsWith('向き影')) ? FACE_SKIN : SKIN;   // 顔影は輪郭の形に沿った影なので輪郭と同じ動き。頬の赤みだけ平らに上下させる
     p.deform = (x, y, out) => {
       surfMap(S, x, y, out);
       headPose(out);
