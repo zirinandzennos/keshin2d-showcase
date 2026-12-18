@@ -23,7 +23,21 @@
         "label": "星猫",
         "note": "当店の看板娘"
       },
-      "poster": "img/poster/hoshineko2.jpg?v=20261216213743"
+      "poster": "img/poster/hoshineko2.jpg?v=20261218124653"
+    },
+    {
+      "model": "rustmoss_auto",
+      "label": "苔鏽少女",
+      "note": "新角色",
+      "en": {
+        "label": "Rust-moss Girl",
+        "note": "New character"
+      },
+      "ja": {
+        "label": "錆苔少女",
+        "note": "新キャラ"
+      },
+      "poster": "img/poster/rustmoss_auto.jpg?v=20261218124653"
     },
     {
       "model": "chisa_v2",
@@ -37,7 +51,7 @@
         "label": "白瀬千紗",
         "note": "新キャラ"
       },
-      "poster": "img/poster/chisa_v2.jpg?v=20261216213743"
+      "poster": "img/poster/chisa_v2.jpg?v=20261218124653"
     },
     {
       "model": "trixie_v2_eye",
@@ -51,7 +65,7 @@
         "label": "トリクシー",
         "note": "新キャラ"
       },
-      "poster": "img/poster/trixie_v2_eye.jpg?v=20261216213743"
+      "poster": "img/poster/trixie_v2_eye.jpg?v=20261218124653"
     },
     {
       "model": "kurotsuno_maid_low",
@@ -65,7 +79,7 @@
         "label": "黒角銀髪メイド",
         "note": "新キャラ"
       },
-      "poster": "img/poster/kurotsuno_maid_low.jpg?v=20261216213743"
+      "poster": "img/poster/kurotsuno_maid_low.jpg?v=20261218124653"
     },
     {
       "model": "dragon_hd_r2",
@@ -79,7 +93,7 @@
         "label": "竜角少女",
         "note": "一枚の絵 → 私たちの制作ライン"
       },
-      "poster": "img/poster/dragon_hd_r2.jpg?v=20261216213743"
+      "poster": "img/poster/dragon_hd_r2.jpg?v=20261218124653"
     },
     {
       "model": "cowmaid_v2",
@@ -93,7 +107,7 @@
         "label": "牛柄メイド",
         "note": "一枚の絵 → 私たちの制作ライン"
       },
-      "poster": "img/poster/cowmaid_v2.jpg?v=20261216213743"
+      "poster": "img/poster/cowmaid_v2.jpg?v=20261218124653"
     },
     {
       "model": "vampire2",
@@ -107,7 +121,7 @@
         "label": "吸血鬼",
         "note": "一枚の絵 → 私たちの制作ライン"
       },
-      "poster": "img/poster/vampire2.jpg?v=20261216213743"
+      "poster": "img/poster/vampire2.jpg?v=20261218124653"
     },
     {
       "model": "usagi",
@@ -121,7 +135,7 @@
         "label": "うさ耳少女",
         "note": "一枚の絵 → 私たちの制作ライン"
       },
-      "poster": "img/poster/usagi.jpg?v=20261216213743"
+      "poster": "img/poster/usagi.jpg?v=20261218124653"
     },
     {
       "model": "claude2",
@@ -135,7 +149,7 @@
         "label": "オレンジ髪の少女",
         "note": "一枚の絵 → 私たちの制作ライン"
       },
-      "poster": "img/poster/claude2.jpg?v=20261216213743"
+      "poster": "img/poster/claude2.jpg?v=20261218124653"
     }
   ],
   "plans": [
@@ -179,6 +193,6 @@
   ],
   "hero": "hoshineko2",
   "hero_zoom": 0.8,
-  "hero_poster": "img/poster/hero_hoshineko2.jpg?v=20261216213743",
+  "hero_poster": "img/poster/hero_hoshineko2.jpg?v=20261218124653",
   "feature": "chisa_v2"
 }
